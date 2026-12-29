@@ -14,16 +14,19 @@ sys.path.insert(0, str(ROOT))
 from src.demo.data_loader import DemoError, file_info, load_release, read_json
 
 
-def notebook_html(notebook):
+def notebook_html(notebook, *, ai_link=False):
     parts = ['<!doctype html><html lang="vi"><meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width,initial-scale=1">',
-             '<title>Demo CVSS/EPSS — kết quả đã lưu</title>',
-             '<style>body{font:16px/1.6 system-ui;margin:32px auto;padding:0 20px;max-width:1200px;color:#182235}'
-             'section{margin:36px 0}img{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6fa;padding:16px}'
-             'table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #ccd3df;padding:8px}th{background:#edf2f8}'
-             '.notice{background:#fff4ce;padding:18px;border-left:5px solid #ac7900}</style>',
+             '<title>T08 · Demo ưu tiên vá</title>',
+             '<style>' + (ROOT / 'src/demo/patch_demo.css').read_text(encoding='utf-8') + '</style>',
+             '<header><nav><strong>T08 &nbsp; / &nbsp; CVSS &amp; EPSS</strong>'
+             + ('<a href="index.html">← Dự đoán CVSS</a>' if ai_link else '') + '</nav></header>',
+             '<main><div class="cover"><div class="plate"><small>Đồ án T08 · CVSS / EPSS / KEV</small>'
+             '<h1>Ưu tiên vá lỗ hổng</h1></div></div>',
              '<div class="notice"><b>Bản dự phòng — kết quả đã lưu.</b> Không có inference khi mở trang này. '
              'Nhãn live trong output chỉ lần chạy notebook đã ghi thời gian, không phải lúc xem HTML.</div>']
+    contents_position = len(parts)
+    links = []
     for cell in notebook['cells']:
         parts.append('<section>')
         if cell['cell_type'] == 'markdown':
@@ -32,9 +35,12 @@ def notebook_html(notebook):
                 escaped = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', escaped)
                 escaped = re.sub(r'`(.+?)`', r'<code>\1</code>', escaped)
                 if escaped.startswith('## '):
-                    parts.append('<h2>' + escaped[3:] + '</h2>')
+                    anchor = f'muc-{len(links) + 1}'
+                    label = escaped[3:].partition(' — ')[2] or escaped[3:]
+                    parts.append(f'<h2 id="{anchor}">' + escaped[3:] + '</h2>')
+                    links.append(f'<a href="#{anchor}">{label}</a>')
                 elif escaped.startswith('# '):
-                    parts.append('<h1>' + escaped[2:] + '</h1>')
+                    parts.append('<h2>' + escaped[2:] + '</h2>')
                 else:
                     parts.append('<p>' + escaped + '</p>')
         else:
@@ -49,7 +55,8 @@ def notebook_html(notebook):
                 elif 'text/html' in data:
                     parts.append(''.join(data['text/html']))
         parts.append('</section>')
-    parts.append('</html>')
+    parts.insert(contents_position, '<nav class="contents" aria-label="Mục lục">' + ''.join(links) + '</nav>')
+    parts.append('</main></html>')
     return '\n'.join(parts).encode('utf-8')
 
 

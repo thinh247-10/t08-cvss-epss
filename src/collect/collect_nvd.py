@@ -303,6 +303,8 @@ def collect(config, plan=None, resume=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", default="config/project.yaml",
+                        help="YAML chứa project/collection/cvss; dùng config riêng cho holdout ngoài release khóa")
     parser.add_argument("--start-date")
     parser.add_argument("--end-date")
     parser.add_argument("--page-size", type=int)
@@ -311,7 +313,8 @@ def main():
     parser.add_argument("--resume", help="Duong dan checkpoint.json cua run can tiep tuc")
     args = parser.parse_args()
     try:
-        config = yaml.safe_load((ROOT / "config/project.yaml").read_text(encoding="utf-8"))
+        config_path = local_path(args.config)
+        config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         nvd_settings(config)
         if args.resume:
             if any(value is not None for value in (args.start_date, args.end_date, args.page_size, args.window_days)) or args.plan:

@@ -1,6 +1,6 @@
 {
   "status": "pass",
-  "executed_at": "2026-10-24T09:21:53.621257+00:00",
+  "executed_at": "2026-10-24T15:38:19.784883+00:00",
   "python": "3.14.3",
   "os": "Windows-11-10.0.26300-SP0",
   "commit": "unavailable",
@@ -40,35 +40,35 @@
   },
   "code_cells": 7,
   "embedded_pngs": 7,
-  "seconds": 32.73951880000004,
+  "seconds": 29.945493800001714,
   "cell_timings": [
     {
       "cell": 1,
-      "seconds": 8.834721999999942
+      "seconds": 6.3523162999990745
     },
     {
       "cell": 3,
-      "seconds": 0.027194499999950494
+      "seconds": 0.02880910000021686
     },
     {
       "cell": 5,
-      "seconds": 0.07322339999996075
+      "seconds": 0.06960940000135452
     },
     {
       "cell": 7,
-      "seconds": 0.14309130000003734
+      "seconds": 0.15482340000016848
     },
     {
       "cell": 9,
-      "seconds": 0.05717419999996309
+      "seconds": 0.06736289999753353
     },
     {
       "cell": 11,
-      "seconds": 22.234456600000044
+      "seconds": 21.798792199999298
     },
     {
       "cell": 13,
-      "seconds": 0.03695549999997638
+      "seconds": 0.042105299999093404
     }
   ],
   "summary": {
@@ -90,7 +90,7 @@
       "review_required": 7
     },
     "ai_status": "Dự đoán — kết quả đã lưu; live TF-IDF chỉ khi yêu cầu",
-    "load_seconds": 8.83363600000007
+    "load_seconds": 6.351434199998039
   },
   "offline": "Python socket audit guard active; DNS guard probe blocked; OS adapter was not disabled",
   "guard_verified": true,

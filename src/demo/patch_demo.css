@@ -1,0 +1,26 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #faf8f1; color: #182e42; font: 16px/1.6 "Segoe UI", sans-serif }
+header { background: #193851; color: white }
+header nav, main { max-width: 1150px; margin: auto; padding: 20px clamp(16px,4vw,56px) }
+header nav { display: flex; align-items: center; justify-content: space-between; gap: 1em }
+header a { color: #fff4dc }
+main { padding-top: 36px }
+.cover { position: relative; text-align: center; padding: clamp(30px,5vw,66px) 24px; background-color: #254e70; background-image: linear-gradient(#acc5d316 1px, transparent 1px),linear-gradient(90deg,#acc5d316 1px,transparent 1px); background-size: 18px 18px }
+.cover::before { content: ""; position: absolute; inset: 9px; border: 3px double #d3bb8a; pointer-events: none }
+.plate { position: relative; display: inline-block; background: #193951; color: #fff5dc; border: 1px solid #b99a64; outline: 5px solid #193951; padding: 18px clamp(16px,5vw,70px) }
+small { text-transform: uppercase; letter-spacing: .15em; color: #e5c693 }
+h1, h2 { font-family: Georgia, serif; line-height: 1.2 }
+h1 { margin: 8px 0; font-size: clamp(32px,4vw,48px) }
+h2 { margin: 0; color: #214662; font-size: clamp(22px,3vw,32px); scroll-margin-top: 16px }
+.notice { margin: 18px 0; padding: 12px 18px; border-left: 3px solid #aa814d; background: #f0ebde }
+.contents { display: flex; flex-wrap: wrap; gap: 6px 22px; border-block: 1px solid #c9c1ac; padding: 14px 0; margin-bottom: 24px }
+.contents a { color: #244d70; text-underline-offset: 3px }
+section { padding: clamp(16px,3vw,32px); background: #fffef9; min-width: 0; overflow-x: auto }
+section:has(h2) { border-top: 3px solid #315778; margin-top: 28px }
+section:has(> pre:empty:only-child) { display: none }
+img { display: block; max-width: 100%; height: auto; margin: 16px auto }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #edf2f5; border-left: 2px solid #91a1ad; padding: 14px; font-size: 14px }
+table { border-collapse: collapse; font-size: 14px }
+td, th { border-bottom: 1px solid #d2d9dc; padding: 8px; text-align: left }
+th { background: #e7eef2 }
+a:focus-visible { outline: 3px solid #b18139; outline-offset: 3px }

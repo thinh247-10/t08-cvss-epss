@@ -1,0 +1,14 @@
+# Holdout-only NVD collection. This does not replace config/project.yaml or the
+# locked 2023-2024 Phase 1 release. It is used only to collect published CVEs in
+# 2025 for an out-of-time generalization check.
+project:
+  name: "t08-cvss-epss-2025-holdout"
+  schema_version: "0.2"
+  dataset_version: "t08-v1.0-2025-holdout"
+collection:
+  start_date: "2025-01-01"
+  end_date: "2025-12-31"
+  description_language: "en"
+cvss:
+  version: "3.1"
+  preferred_source: "nvd@nist.gov"
