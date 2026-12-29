@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T08 · Dự đoán CVSS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:#17332d;font:16px/1.5 'Segoe UI',sans-serif}header{background:#17332d;color:white}nav,main{max-width:1150px;margin:auto;padding:20px clamp(18px,4vw,56px)}nav{display:flex;align-items:center;justify-content:space-between;gap:18px}nav a{color:#e4f6c2}main{padding-top:42px}h1{font-size:clamp(32px,5vw,57px);letter-spacing:-.045em;line-height:1.08;margin:0}h2{font-size:22px;margin:0 0 18px}p{margin:12px 0 20px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:28px 0}.panel{min-width:0;background:white;border:1px solid #cdd7ce;border-radius:14px;padding:clamp(18px,3vw,30px)}label{display:block;font-weight:650;margin:16px 0 6px}select,textarea,button{font:inherit}select,textarea{width:100%;border:1px solid #879b90;border-radius:6px;background:white;color:#17332d;padding:10px}textarea{resize:vertical;min-height:175px}button{background:#1f564b;color:white;font-weight:650;border:0;padding:11px 22px;border-radius:6px;cursor:pointer;margin-top:12px}button:hover{background:#17332d}output{font-size:54px;font-weight:650;line-height:1.15;display:block}.score{background:#eaf3df;border-radius:8px;padding:14px;margin:10px 0}code{display:block;overflow-wrap:anywhere;margin-top:5px;font:14px/1.5 Consolas,monospace}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:6px 3px;border-bottom:1px solid #dce3dc}#message{color:#7d301e}.note,footer{color:#496158;font-size:14px}footer{margin:16px 0 32px;overflow-wrap:anywhere}a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #af7715;outline-offset:2px}@media(max-width:760px){.layout{grid-template-columns:1fr}main{padding-top:24px}}
+body{background:#faf8f1;color:#172f47}
+header{background:#193851}nav a{color:#fff4dc}
+.cover{position:relative;text-align:center;padding:clamp(24px,5vw,58px);background-color:#254e70;background-image:linear-gradient(#acc5d316 1px,transparent 1px),linear-gradient(90deg,#acc5d316 1px,transparent 1px);background-size:18px 18px;color:#fff5dc}
+.cover:before{content:"";position:absolute;inset:9px;border:3px double #d3bb8a;pointer-events:none}
+.titleplate{position:relative;width:fit-content;max-width:100%;margin:auto;padding:20px clamp(15px,4vw,54px);background:#193951;border:1px solid #b99a64;outline:5px solid #193951}
+.titleplate small{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:#e5c693}
+h1{font:600 clamp(30px,4vw,48px)/1.12 Georgia,serif;letter-spacing:-.025em;margin:9px 0}
+.cover+p{max-width:78ch;margin:20px auto;color:#384d60}
+.panel{border:1px solid #c9c1ac;border-radius:0;border-top:3px solid #315778;background:#fffef9}
+h2{font:600 25px/1.2 Georgia,serif;color:#214662}
+select,textarea{border-color:#91a1ad;border-radius:2px;color:#162e43}button{border-radius:2px;background:#244d70}button:hover{background:#18384f}
+.score{background:#edf2f5;border-left:3px solid #aa814d;border-radius:0}.note,footer{color:#536275}
+.holdout{margin:22px 0 30px;border:1px solid #c9c1ac;border-top:3px solid #315778;background:#fffef9;padding:20px 24px}.holdout h2{margin-bottom:8px}.holdout-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.holdout-grid div{background:#edf2f5;padding:10px;border-left:2px solid #aa814d}.holdout-grid strong{display:block;font-size:22px;color:#214662}.holdout small{color:#536275}@media(max-width:760px){.holdout-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<header><nav><strong>T08 &nbsp; / &nbsp; CVSS &amp; EPSS</strong><a href="demo.html">Xem demo ưu tiên vá →</a></nav></header>
+<main>
+<div class="cover"><div class="titleplate"><small>Đồ án T08 · CVSS 3.1</small><h1>Dự đoán mức độ nghiêm trọng</h1></div></div>
+<p>Từ mô tả lỗ hổng bằng tiếng Anh, mô hình TF-IDF dự đoán tám thành phần của vector CVSS 3.1. Điểm cơ sở được tính từ vector này.</p>
+<div class="layout">
+<section class="panel"><h2>Mô tả lỗ hổng</h2>
+<label for="sample">Chọn dữ liệu đầu vào</label><select id="sample"></select>
+<label for="description">Mô tả tiếng Anh</label><textarea id="description" lang="en" placeholder="Dán mô tả lỗ hổng tại đây…"></textarea>
+<div class="note" id="guide"></div>
+<button id="run" type="button">Chạy dự đoán</button><div role="alert" id="message"></div></section>
+<section class="panel" aria-live="polite"><h2>Kết quả dự đoán CVSS</h2>
+<p id="empty">Chọn mẫu hoặc nhập mô tả, rồi bấm “Chạy dự đoán”.</p>
+<div id="results" hidden><div class="score">Điểm CVSS cơ sở dự đoán<output id="score"></output><code id="vector"></code></div>
+<p id="comparison"></p><table><thead><tr><th>Thành phần</th><th>Dự đoán</th><th id="reference">Quan sát</th></tr></thead><tbody id="metrics"></tbody></table>
+</div></section></div><footer id="version"></footer>
+<section class="holdout"><h2>Kiểm tra ngoài thời gian: dữ liệu NVD năm 2025</h2><p>Mô hình không được huấn luyện lại. Đây là phép thử trên CVE công bố năm 2025 để xem khả năng tổng quát hóa sau giai đoạn 2023–2024.</p><div class="holdout-grid" id="holdout-stats"></div><small id="holdout-note"></small></section>
+</main>
+<script id="model" type="application/json"><!--PAYLOAD--></script>
+<script id="holdout" type="application/json"><!--HOLDOUT--></script>
+<script>
+/*ENGINE*/
+const model = JSON.parse(document.getElementById("model").textContent);
+const predict = makePredictor(model);
+const el = id => document.getElementById(id);
+const select = el("sample"), description = el("description");
+const names = ["Đường tấn công","Độ phức tạp","Đặc quyền cần có","Tương tác người dùng","Phạm vi tác động","Tính bảo mật","Tính toàn vẹn","Tính sẵn sàng"];
+const examples = new Map(model.samples.map(row => [row.cve_id, row]));
+select.add(new Option("Nhập mô tả riêng", ""));
+for (const id of examples.keys()) select.add(new Option(id, id));
+select.value = examples.has("CVE-2023-38709") ? "CVE-2023-38709" : model.samples[0].cve_id;
+function resetResult() {
+  el("empty").hidden = false;
+  el("results").hidden = true;
+  el("message").textContent = "";
+}
+function guide() {
+  el("guide").textContent = select.value ? "Mẫu lấy từ tập kiểm định. Bạn có thể sửa nội dung để thử một mô tả riêng." : "Chế độ thử tự do. Mô tả được xử lý trên thiết bị của bạn.";
+}
+function selectExample() {
+  description.value = examples.get(select.value)?.description || "";
+  resetResult(); guide();
+}
+select.onchange = selectExample;
+description.oninput = () => { select.value = ""; resetResult(); guide(); };
+el("run").onclick = () => {
+  resetResult();
+  try {
+    const result = predict(description.value);
+    const row = examples.get(select.value);
+    const truth = row && Object.fromEntries(row.cvss_vector.split("/").slice(1).map(pair => pair.split(":")));
+    el("score").textContent = result.score.toFixed(1);
+    el("vector").textContent = result.vector;
+    el("comparison").textContent = row ? "Điểm quan sát trong dữ liệu: " + row.cvss_base_score.toFixed(1)
+      + " · Khớp " + model.metrics.filter((key,i) => result.labels[i] === truth[key]).length + "/8 thành phần."
+      : "Mô tả tự nhập. Kết quả là ước lượng của mô hình và cần được người phân tích xác nhận.";
+    el("reference").hidden = !row;
+    const body = el("metrics"); body.replaceChildren();
+    model.metrics.forEach((key,i) => {
+      const tr = body.insertRow();
+      tr.insertCell().textContent = names[i] + " (" + key + ")";
+      tr.insertCell().textContent = result.labels[i];
+      if (row) tr.insertCell().textContent = truth[key];
+    });
+    el("empty").hidden = true; el("results").hidden = false;
+  } catch (error) { el("message").textContent = error.message; }
+};
+el("version").textContent = "Mô hình: " + model.version + " · Dữ liệu: " + model.dataset + " · " + examples.size + " mẫu kiểm định.";
+try {
+  const holdout = JSON.parse(document.getElementById("holdout").textContent);
+  const stats = [["CVE eligible", holdout.eligible_rows.toLocaleString("vi-VN")], ["Macro-F1", holdout.macro_f1.toFixed(3)], ["Exact 8/8", (holdout.exact_vector_accuracy * 100).toFixed(1) + "%"], ["Base MAE", holdout.base_score_mae.toFixed(3)]];
+  const box = document.getElementById("holdout-stats"); stats.forEach(([label, value]) => { const div=document.createElement("div"); div.innerHTML="<small>"+label+"</small><strong>"+value+"</strong>"; box.append(div); });
+  document.getElementById("holdout-note").textContent = "Nguồn: NVD 2025 · huấn luyện: " + holdout.training_release + " · không dùng EPSS/KEV và không trộn vào release chính.";
+} catch (_) {}
+selectExample();
+</script></html>

@@ -1,0 +1,121 @@
+inventory_version: "phase1-v1"
+scenario_type: "hypothetical"
+organization: "Dich vu thuong mai dien tu gia dinh"
+
+# exposure: internet/internal/isolated describe deployment exposure.
+# client identifies an app on an end-user device; it has no exposure_priority
+# in the initial queue policy. Do not map client to internet or to zero.
+# An affected client pair remains review_required until its attack path and
+# an explicitly versioned client policy have been assessed (data_contract.md §9).
+assets:
+  - asset_id: "WEB-01"
+    name: "Website ban hang"
+    function: "Hien thi san pham va tiep nhan don hang"
+    domain: "web"
+    product: "Joomla with JoomGallery"
+    version: "JoomGallery 3.3.3"
+    exposure: "internet"
+    data_type:
+      - "thong tin san pham"
+      - "du lieu dat hang"
+    CR: "M"
+    IR: "H"
+    AR: "H"
+    rationale: "Tinh dung dan cua don hang va tinh san sang cua website quan trong doi voi dich vu."
+    assumptions:
+      - "Kien truc gia dinh, chua kiem thu tren he thong that."
+      - "Gia dinh website dung Joomla voi JoomGallery 3.3.3 de thu applicability; day khong phai cau hinh he thong that."
+      - "JoomGallery 3.3.4 la ban sua loi theo release cua du an."
+
+  - asset_id: "API-01"
+    name: "API dang nhap va tai khoan"
+    function: "Xac thuc nguoi dung va quan ly tai khoan"
+    domain: "web"
+    product: "Discourse"
+    version: "2.8.13"
+    exposure: "internet"
+    data_type:
+      - "thong tin tai khoan"
+      - "token phien dang nhap"
+    CR: "H"
+    IR: "H"
+    AR: "H"
+    rationale: "API xu ly du lieu tai khoan va xac thuc, nen tinh bi mat va toan ven deu quan trong."
+    assumptions:
+      - "API duoc website va mobile client su dung."
+      - "Gia dinh dich vu tai khoan dung Discourse 2.8.13 de thu applicability; day khong phai cau hinh he thong that."
+
+  - asset_id: "API-02"
+    name: "Backend don hang va thanh toan"
+    function: "Xu ly don hang va luong thanh toan"
+    domain: "web"
+    product: null
+    version: null
+    exposure: "internal"
+    data_type:
+      - "don hang"
+      - "du lieu thanh toan"
+    CR: "H"
+    IR: "H"
+    AR: "H"
+    rationale: "Sai lech du lieu don hang hoac thanh toan co the anh huong truc tiep toi nghiep vu."
+    assumptions:
+      - "Backend nam sau lop API cong khai."
+      - "Exposure internal khong tu dong lam thay doi MAV."
+
+  - asset_id: "ADMIN-01"
+    name: "Bang dieu khien van hanh CSDL"
+    function: "Theo doi hieu nang PostgreSQL phuc vu he thong thuong mai dien tu"
+    domain: "web"
+    product: "PgHero"
+    version: "3.0.1"
+    exposure: "internal"
+    data_type:
+      - "du lieu quan tri"
+      - "thong tin khach hang"
+    CR: "H"
+    IR: "H"
+    AR: "M"
+    rationale: "Tai khoan quan tri co quyen cao, nen tinh bi mat va toan ven quan trong."
+    assumptions:
+      - "Chi danh cho nhan vien noi bo."
+      - "Gia dinh dashboard dang dung PgHero 3.0.1: issue chinh thuc #439 xac nhan dai 0.1.1-3.0.1; khong suy 3.0.4 affected tu mo ta NVD before 3.1.0."
+      - "Chua co bang chung de thay doi Modified Base Metrics."
+
+  - asset_id: "MOB-01"
+    name: "Ung dung Android"
+    function: "Ung dung mua hang tren Android"
+    domain: "mobile"
+    product: "React Native with Hermes"
+    version: "Hermes before da8990f737ebb9d9810633502f65ed462b819c09"
+    exposure: "client"
+    data_type:
+      - "thong tin tai khoan"
+      - "du lieu dat hang"
+    CR: "H"
+    IR: "H"
+    AR: "M"
+    rationale: "Ung dung xu ly thong tin tai khoan va tuong tac truc tiep voi API."
+    assumptions:
+      - "Gia dinh ung dung nhung Hermes truoc commit sua loi va co chuc nang xu ly JavaScript khong tin cay de thu applicability."
+      - "Advisory neu ro phan lon ung dung React Native khong bi anh huong neu khong xu ly JavaScript khong tin cay."
+      - "Backend phuc vu mobile khong du de gan CVE la mobile-client."
+      - "Exposure client chua xac dinh duong tan cong; cap affected can review_required truoc khi xep hang tu dong."
+
+  - asset_id: "MOB-02"
+    name: "Ung dung iOS"
+    function: "Ung dung mua hang tren iOS"
+    domain: "mobile"
+    product: "Flutter with flutter_downloader"
+    version: "flutter_downloader 1.11.1"
+    exposure: "client"
+    data_type:
+      - "thong tin tai khoan"
+      - "du lieu dat hang"
+    CR: "H"
+    IR: "H"
+    AR: "M"
+    rationale: "Ung dung xu ly du lieu nguoi dung va phu thuoc SDK/framework phia client."
+    assumptions:
+      - "Gia dinh ung dung nhung flutter_downloader 1.11.1 tren iOS de thu applicability; day khong phai cau hinh he thong that."
+      - "Exposure client chua xac dinh duong tan cong; cap affected can review_required truoc khi xep hang tu dong."

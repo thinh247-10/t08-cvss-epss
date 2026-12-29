@@ -1,110 +1,98 @@
-# RQ3 — Bối cảnh hệ thống và CVSS Environmental Metrics
+# RQ3 — bối cảnh tài sản và CVSS Environmental
 
-> Đây là phần bảo mật trọng tâm của đồ án. Base Score chỉ trả lời "lỗ hổng này
-> nguy hiểm đến đâu nói chung"; Environmental Score trả lời "lỗ hổng này nguy hiểm
-> đến đâu **với tổ chức của tôi**".
+Cập nhật 2026-10-20, kết quả mô phỏng N2. Dataset t08-v1.0-20261010,
+context phase3-context-v2, inventory phase1-v1. Không đánh giá hệ thống thật.
 
-## 1. Vì sao Base Score là chưa đủ
+## 1. Phạm vi và cách hiểu
 
-CVSS Base Score được thiết kế để mô tả đặc tính **nội tại** của lỗ hổng, độc lập
-với môi trường triển khai. Điều này có chủ đích: nhà cung cấp không thể biết khách
-hàng của mình đặt phần mềm ở đâu.
+Base mô tả severity nội tại, không phải tự nó là lịch vá cho mọi tổ chức.
+Environmental điều chỉnh severity theo requirements và các điều kiện có căn cứ,
+không phải xác suất khai thác hay rủi ro riêng của tài sản. Policy nhóm dùng thêm
+applicability, KEV, exposure và EPSS để thảo luận hành động.
 
-Nhưng hầu hết tổ chức lại dùng thẳng Base Score để quyết định vá — bỏ qua hoàn toàn
-nhóm Environmental mà chính đặc tả CVSS cung cấp sẵn. Hệ quả:
+Tham chiếu [FIRST v3.1](https://www.first.org/cvss/v3.1/specification-document)
+và [Using EPSS](https://www.first.org/epss/using-epss), đọc 2026-10-19.
+Snapshot EPSS 2026-09-29; KEV phát hành 2026-09-30, tải 2026-10-01 UTC.
+Không tải lại dữ liệu để cải thiện kết quả hoặc gọi đây là kiểm định dự báo 30 ngày.
 
-- Một lỗ hổng RCE `AV:N` trên máy chủ **không nối internet** vẫn bị chấm 9.8.
-- Một lỗ hổng rò rỉ thông tin điểm 5.3 trên **hệ thống chứa dữ liệu thanh toán**
-  vẫn bị xếp thấp hơn.
+## 2. Kịch bản đã chọn và yêu cầu tài sản
 
-Cả hai đều là quyết định sai về mặt quản trị rủi ro.
+Không còn chọn giữa bệnh viện/ngân hàng/thương mại điện tử: kịch bản của nhóm là
+thương mại điện tử giả định. config/assets.yaml giữ nguyên release phase1-v1.
 
-## 2. Nhóm Environmental Metrics
+| Asset | Product/version giả định | Exposure | CR/IR/AR | Lý do |
+|---|---|---|---|---|
+| WEB-01 | Joomla/JoomGallery 3.3.3 | internet | M/H/H | sản phẩm một phần công khai; đơn hàng đúng và website sẵn sàng |
+| API-01 | Discourse stable 2.8.13 | internet | H/H/H | tài khoản, token và truy cập dịch vụ |
+| API-02 | chưa biết product/version | internal | H/H/H | backend thanh toán, cần kiểm kê trước applicability |
+| ADMIN-01 | PgHero 3.0.1 | internal | H/H/M | dữ liệu vận hành/khách hàng; dashboard hỗ trợ vận hành |
+| MOB-01 | Hermes trước fix commit trong inventory | client | H/H/M | tài khoản, dữ liệu giao dịch trên thiết bị người dùng |
+| MOB-02 | iOS flutter_downloader 1.11.1 | client | H/H/M | dữ liệu tài khoản và tính đúng file tải |
 
-### 2.1 Security Requirements — mức độ quan trọng của tài sản
+Không khẳng định các version trên đang triển khai thật. Context v2 mở mapping có
+nguồn, không đổi inventory. Version phần mềm cũ là đối tượng case, không phải
+khuyến nghị triển khai hiện tại.
 
-| Metric | Ý nghĩa | Giá trị |
-|--------|---------|---------|
-| CR (Confidentiality Requirement) | Tính bí mật quan trọng đến đâu | Low / Medium / High |
-| IR (Integrity Requirement) | Tính toàn vẹn quan trọng đến đâu | Low / Medium / High |
-| AR (Availability Requirement) | Tính sẵn sàng quan trọng đến đâu | Low / Medium / High |
+## 3. Cách tính có thể kiểm chứng
 
-### 2.2 Modified Base Metrics — điều chỉnh theo kiến trúc thực tế
+Dùng scorer Base chung và Environmental v3.1 trong src/environmental/.
+CR/IR/AR theo inventory; chưa có chứng cứ control nên E/RL/RC và toàn bộ Modified
+metrics giữ X. X kế thừa metric Base tương ứng, không nghĩa là zero.
+MPR dùng Modified Scope. Có cap MISS, công thức Scope Changed lũy thừa 13,
+hệ số 0.9731 và hai bước Roundup theo FIRST.
 
-Ghi đè từng thành phần Base khi biện pháp phòng thủ đã thay đổi điều kiện khai thác:
+Không suy MAV từ internal, MAC từ WAF, MPR từ nhãn login hoặc MC/MI/MA từ backup.
+Nếu có control mới cần ghi bằng chứng, reviewer thực tế và tăng context version,
+không trình bày kế hoạch control như đã triển khai/kiểm chứng.
 
-| Metric | Trường hợp dùng |
-|--------|-----------------|
-| MAV | Dịch vụ chỉ truy cập được từ mạng nội bộ → `AV:N` hạ xuống `MAV:A` hoặc `MAV:L` |
-| MAC | Có WAF/IPS chặn được pattern tấn công → `AC:L` nâng lên `MAC:H` |
-| MPR | Đã bắt buộc xác thực trước khi tới dịch vụ → `PR:N` nâng lên `MPR:L` |
-| MUI | Chính sách chặn macro/tệp đính kèm → thay đổi điều kiện tương tác người dùng |
-| MC / MI / MA | Dữ liệu đã mã hoá, có backup, có HA → hạ mức tác động tương ứng |
+Lưu ý bản giao việc có giả định all-X luôn bằng Base: không đúng cho mọi Scope C.
+Ví dụ AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H, Base 9.9 nhưng Env all-X 10.0
+theo calculator FIRST. Giữ chuẩn FIRST, regression ghi ở reports/p3_environmental_check.md.
+Oracle 280 ca khớp; không thay cho N3 kiểm độc lập một case.
 
-**Lưu ý phương pháp luận:** việc điều chỉnh MAV/MAC/MPR phải dựa trên biện pháp
-kiểm soát **đã triển khai và kiểm chứng được**, không phải giả định. Nếu không,
-đây trở thành cách hợp lý hoá việc trì hoãn vá — một anti-pattern cần nêu rõ trong
-phần bàn luận.
+## 4. Mapping v2 và chất lượng bằng chứng
 
-## 3. Tổ chức giả định
+Nguồn r1 ở config/phase3_mapping.yaml; 9 cặp bổ sung tại
+config/phase3_mapping_extension.yaml. Producer gắn context-v2 đồng nhất.
+Output cve_asset_mapping.csv khóa cặp, giữ URL/ngày đọc/range/conditions/
+limitations/reviewer. 15 cặp: 10 affected có điều kiện, 5 needs_review.
 
-> Nhóm chọn **một** kịch bản dưới đây (hoặc tự thiết kế), mô tả đủ chi tiết để
-> việc gán CR/IR/AR có căn cứ.
+Bốn candidate Discourse chưa kết luận do cấu hình SMTP/CSP hoặc range xung đột
+(2022-46168, 2023-22454, 22455, 22468). CVE-2023-22468 có vendor range khác mô tả
+v1: giữ review, không tự nói 2.8.13 đã sửa hoặc chỉnh ground truth.
+API-02 còn unknown product/version. Unknown không đồng nghĩa unaffected.
 
-### Phương án A — Bệnh viện đa khoa
+15 cặp không phải 15 hệ thống độc lập; phần mở rộng tập trung Discourse nên có
+selection bias. Tất cả vẫn lấy CVE có trong v1; không sửa cohort 396 ID.
+10 cặp tính được score, 5 exclusions có reason; source=observed.
+Không dùng AI score trộn vào luồng chính.
 
-| Tài sản | Mô tả | CR | IR | AR | Vùng mạng |
-|---------|-------|----|----|----|-----------|
-| HIS (Hospital Information System) | Hồ sơ bệnh án điện tử | H | H | H | Nội bộ |
-| PACS | Lưu trữ ảnh chẩn đoán | M | H | H | Nội bộ |
-| Website đặt lịch khám | Public-facing | L | M | M | DMZ |
-| Máy chủ in thẻ BHYT | Nội bộ, ít người dùng | L | M | L | Nội bộ |
-| Thiết bị y tế nối mạng | Monitor, máy thở | L | H | H | Mạng cách ly |
+## 5. Kết quả và hàng đợi
 
-Đặc điểm: tính **sẵn sàng** và **toàn vẹn** quan trọng hơn bí mật ở nhóm thiết bị
-y tế (sai lệch dữ liệu hoặc mất kết nối có thể gây nguy hiểm tính mạng) — ngược lại
-với trực giác thông thường "bảo mật = giữ bí mật".
+Năm case gốc có Base→Env: WEB 7.2→7.2; Discourse reset 8.1→8.8;
+PgHero 7.5→9.3; Hermes 9.8→9.8; downloader 9.1→9.8.
+Chi tiết 5 case và vector ở docs/analysis-results.md và environmental_scores.csv.
 
-### Phương án B — Ngân hàng thương mại
+Queue giữ đủ 15 cặp: 8 patch, 7 review_required (gồm hai client có score).
+Patch rank 1..8, review rank null. Policy context-v1:
+KEV giảm → exposure internet/internal/isolated 2/1/0 → Env → EPSS → CVE/asset.
+Client không có numeric weight. KEV thiếu không thành false; KEV present ở review
+cần xác minh sớm, không được biến mất khỏi danh sách.
 
-| Tài sản | Mô tả | CR | IR | AR | Vùng mạng |
-|---------|-------|----|----|----|-----------|
-| Core Banking | Sổ cái giao dịch | H | H | H | Vùng bảo vệ cao |
-| Internet Banking | Public-facing | H | H | H | DMZ |
-| ATM switch | Xử lý giao dịch thẻ | M | H | H | Mạng riêng |
-| Hệ thống báo cáo nội bộ | BI, phân tích | M | L | L | Nội bộ |
-| Website giới thiệu | Tĩnh, không dữ liệu | L | L | L | DMZ |
+Sensitivity env-first hoán đổi exposure/Env sau KEV trên cùng 8 patch pairs.
+Base-only/Env-only cũng trên đúng 8 cặp; không lấy top-50 của 396 CVE để so với 10
+scored pairs. K=1/2, context vs env-first Jaccard=1 và 1/3; Base vs Env=0 và 1/3.
+Top-1 không đổi giữa hai context policies; không ép kết quả phải đảo hết thứ tự.
+Hướng delta là rank phương án đầu trừ rank phương án sau.
 
-### Phương án C — Doanh nghiệp thương mại điện tử
+## 6. Hành động và giới hạn
 
-(Nhóm tự hoàn thiện theo mẫu trên.)
+Áp dụng playbook tại docs/04-patch-playbook.md: version check → staging →
+backup/restore → duyệt thay đổi → rollout/rollback → xác nhận sau vá.
+Review_required là hàng việc xác minh có owner, không phải cho phép trì hoãn không hạn.
 
-## 4. Quy trình thực hiện
-
-1. Chọn kịch bản, hoàn thiện bảng tài sản (5–10 mục là đủ).
-2. Ghi rõ **giả định về kiến trúc**: có WAF không, phân vùng mạng ra sao, có MFA chưa.
-   Mỗi giả định phải kéo theo được một điều chỉnh MAV/MAC/MPR cụ thể.
-3. Chọn ~50 CVE thực tế phù hợp với stack công nghệ của tổ chức giả định.
-4. Ánh xạ mỗi CVE vào tài sản bị ảnh hưởng.
-5. Tính Environmental Score theo công thức CVSS v3.1 (xem `src/environmental/`).
-6. So sánh xếp hạng Base vs Environmental.
-
-## 5. Kết quả cần rút ra
-
-Bảng và biểu đồ cần trả lời được:
-
-- Có bao nhiêu CVE **tụt hạng** mạnh khi tính bối cảnh? Đó là công sức vá tiết kiệm được.
-- Có bao nhiêu CVE **lên hạng** mạnh? Đó là rủi ro suýt bị bỏ sót.
-- Top-10 theo Base và top-10 theo Environmental trùng nhau bao nhiêu phần trăm?
-- Kết hợp thêm EPSS và KEV thì thứ tự thay đổi thế nào?
-
-Con số cuối cùng cần nêu bật: **nếu tổ chức chỉ vá theo Base Score, họ đã bỏ sót
-những lỗ hổng nào và tốn công vào những lỗ hổng nào?**
-
-## 6. Hạn chế cần nêu trong báo cáo
-
-- Tổ chức là giả định; CR/IR/AR do nhóm gán nên mang tính chủ quan.
-- Trong thực tế, việc gán mức quan trọng cho tài sản cần phối hợp với bộ phận
-  nghiệp vụ, không phải quyết định kỹ thuật thuần tuý.
-- CVSS Environmental vẫn không tính đến khả năng bị khai thác — đó là lý do vẫn
-  cần EPSS và KEV song song.
+Requirements do nhóm giả định, chưa được chủ nghiệp vụ xác nhận. Không đo SLA,
+downtime, số sự cố ngăn chặn hoặc tiền/công tiết kiệm. KEV chỉ 3 ở cohort RQ2,
+không có trong KEV không chứng minh an toàn. Scorer không tự chứng minh ứng dụng
+affected hoặc control hiệu quả. Chờ N1/N3 bổ sung case/kiểm độc lập/hình, không
+đánh dấu tiếp nhận hoặc merge thay nhóm.
